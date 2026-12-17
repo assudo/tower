@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tower Stack Pro — 3D Timing Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- SEO Tags -->
+  <title>asgo.online — App & Web Store | अंगद</title>
+  <meta name="description" content="asgo.online पर बेहतरीन वेब ऐप्स और web गेम मिलते है। डेवलपर: अंगद। यह पर कुछ अच्छे और बेहतरीन वेब पेजेज मिलते है। इसकी खासियत, पहले इस्तेमाल करे, फिर विश्वास करे।" />
+  <meta name="keywords" content="asgo.online, asgo, web store, pwa, अंगद, asgo, asgo, Asgo, Angad, angad, web tools" />
+  <meta name="author" content="अंगद" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://asgo.online/tower/" />
+  <meta name="theme-color" content="#0b1120" />
+  
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="asgo.online — App & Web Store" />
+  <meta property="og:description" content="वेब और ऐप स्टोर — डेवलपर अंगद द्वारा निर्मित।" />
+  <meta property="og:url" content="https://asgo.online/tower/"/>
+  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/asgo30/images/towerlogo.jpeg"/>
+
+  <!-- Favicon & PWA Manifest -->
+  <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/asgo30/images/towerlogo.jpeg" />
+  <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/asgo30/images/towerlogo.jpeg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/assudo/tower/style.css" />
+
+
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300 relative">
+
+    <!-- Fullscreen Responsive Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD Bar -->
+    <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pointer-events-none">
+        <!-- Best Score Badge -->
+        <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5 pointer-events-auto">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-500 flex items-center justify-center">
+                <!-- Trophy SVG -->
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M18 2H6v2H2v5c0 2.76 2.24 5 5 5h.58c.83 1.79 2.52 3.12 4.42 3.42V20H8v2h8v-2h-4v-2.58c1.9-.3 3.59-1.63 4.42-3.42H17c2.76 0 5-2.24 5-5V4h-4V2zM4 9V6h2v6c-1.1 0-2-.9-2-2V9zm16 0c0 1.1-.9 2-2 2V6h2v3z"/>
+                </svg>
+            </div>
+            <div>
+                <p class="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 leading-none">Best</p>
+                <p id="hudBestScore" class="text-base sm:text-lg font-extrabold leading-tight">0</p>
+            </div>
+        </div>
+
+        <!-- Combo Pill (Visible during active streaks) -->
+        <div id="comboBadge" class="opacity-0 scale-75 transition-all duration-200 glass-panel rounded-full px-4 py-1.5 flex items-center gap-1.5 border border-emerald-500/40">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="comboText" class="text-xs sm:text-sm font-black tracking-wide text-emerald-500 dark:text-emerald-400">PERFECT x2</span>
+        </div>
+
+        <!-- Settings & Quick Sound Controls -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="quickSoundBtn" aria-label="Toggle Sound" class="glass-panel btn-press w-11 h-11 rounded-2xl flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-indigo-500/50">
+                <!-- Sound On Icon -->
+                <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <!-- Sound Off Icon -->
+                <svg id="iconSoundOff" class="w-5 h-5 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                </svg>
+            </button>
+
+            <button id="openSettingsBtn" aria-label="Open Settings" class="glass-panel btn-press w-11 h-11 rounded-2xl flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-indigo-500/50">
+                <!-- Gear Icon -->
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Live Score Display (Centered Top-Mid) -->
+    <div id="liveScoreContainer" class="fixed top-20 sm:top-24 left-0 right-0 z-10 flex flex-col items-center pointer-events-none transition-opacity duration-300 opacity-0">
+        <span id="liveScore" class="text-6xl sm:text-7xl font-black tracking-tighter drop-shadow-sm">0</span>
+        <span id="perfectHint" class="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 mt-1">Tap or Space to Stack</span>
+    </div>
+
+    <!-- Start Screen Overlay -->
+    <div id="startOverlay" class="fixed inset-0 z-10 flex flex-col items-center justify-between py-24 px-6 pointer-events-none">
+        <div class="text-center mt-4 animate-pop">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mb-3">
+                3D Precision Arcade
+            </span>
+            <h1 class="text-5xl sm:text-6xl font-black tracking-tight bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                TOWER STACK
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 max-w-xs mx-auto">
+                सही समय पर टैप करें और आसमान छूती इमारत बनाएं!
+            </p>
+        </div>
+
+        <div class="flex flex-col items-center gap-4 pointer-events-auto mb-4">
+            <button id="startGameBtn" class="btn-press group relative px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-lg tracking-wide shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 flex items-center gap-3">
+                <span>PLAY NOW</span>
+                <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+            </button>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Tap Screen • Click • Press Spacebar
+            </p>
+        </div>
+    </div>
+
+    <!-- Game Over Modal Overlay -->
+    <div id="gameOverOverlay" class="fixed inset-0 z-20 hidden items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm">
+        <div class="glass-panel animate-pop w-full max-w-sm rounded-3xl p-6 sm:p-8 text-center">
+            <div id="newRecordBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-500 text-xs font-extrabold uppercase tracking-wider mb-3">
+                <span>★ New High Score!</span>
+            </div>
+            <h2 class="text-3xl font-black tracking-tight">TOWER FELL</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">आपका स्कोर और रिकॉर्ड सुरक्षित कर लिया गया है</p>
+
+            <!-- Score Card Grid -->
+            <div class="grid grid-cols-2 gap-3 my-6">
+                <div class="rounded-2xl p-4 bg-slate-500/10 dark:bg-white/5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Score</p>
+                    <p id="finalScore" class="text-3xl font-black mt-1">0</p>
+                </div>
+                <div class="rounded-2xl p-4 bg-amber-500/10">
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Best</p>
+                    <p id="finalBestScore" class="text-3xl font-black text-amber-500 mt-1">0</p>
+                </div>
+            </div>
+
+            <!-- Lifetime Stats Row -->
+            <div class="flex items-center justify-around text-xs text-slate-600 dark:text-slate-300 py-3 px-2 rounded-2xl bg-slate-500/5 dark:bg-white/5 mb-6">
+                <div>
+                    <span class="block font-bold text-sm" id="statGamesPlayed">0</span>
+                    <span class="text-slate-500 dark:text-slate-400">Games</span>
+                </div>
+                <div class="w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+                <div>
+                    <span class="block font-bold text-sm" id="statTotalBlocks">0</span>
+                    <span class="text-slate-500 dark:text-slate-400">Blocks</span>
+                </div>
+                <div class="w-px h-6 bg-slate-300 dark:bg-slate-700"></div>
+                <div>
+                    <span class="block font-bold text-sm" id="statMaxCombo">0</span>
+                    <span class="text-slate-500 dark:text-slate-400">Max Streak</span>
+                </div>
+            </div>
+
+            <button id="restartGameBtn" class="btn-press w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-extrabold text-base tracking-wide shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50">
+                PLAY AGAIN
+            </button>
+        </div>
+    </div>
+
+    <!-- Modern Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-30 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-md">
+        <div class="glass-panel animate-pop w-full max-w-md rounded-3xl p-6 sm:p-7">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 class="text-xl font-black tracking-tight">Settings & Stats</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Preferences auto-save to device</p>
+                </div>
+                <button id="closeSettingsBtn" aria-label="Close Settings" class="btn-press w-9 h-9 rounded-xl bg-slate-500/10 hover:bg-slate-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Settings Controls -->
+            <div class="space-y-4 my-5">
+                <!-- Sound Effects Toggle -->
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-500/5 dark:bg-white/5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Click & Combo Sound</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Synthesized arcade audio</p>
+                        </div>
+                    </div>
+                    <button id="toggleSoundSwitch" role="switch" aria-checked="true" class="w-12 h-7 rounded-full bg-indigo-600 p-1 transition-colors duration-200 focus:outline-none">
+                        <div id="soundSwitchDot" class="toggle-dot w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-5"></div>
+                    </button>
+                </div>
+
+                <!-- Dark / Light Mode Toggle -->
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-500/5 dark:bg-white/5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-500 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Dark Mode</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Switch between Dark & Light theme</p>
+                        </div>
+                    </div>
+                    <button id="toggleDarkSwitch" role="switch" aria-checked="true" class="w-12 h-7 rounded-full bg-indigo-600 p-1 transition-colors duration-200 focus:outline-none">
+                        <div id="darkSwitchDot" class="toggle-dot w-5 h-5 rounded-full bg-white shadow-sm transform translate-x-5"></div>
+                    </button>
+                </div>
+
+                <!-- Block Color Palette Selector -->
+                <div class="p-3.5 rounded-2xl bg-slate-500/5 dark:bg-white/5">
+                    <p class="font-bold text-sm mb-2.5">Tower Block Theme</p>
+                    <div class="grid grid-cols-3 gap-2" id="themeSelectorGrid">
+                        <button data-theme="neon" class="theme-option btn-press p-2.5 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 text-xs font-bold flex flex-col items-center gap-1.5">
+                            <span class="w-6 h-3 rounded-full bg-gradient-to-r from-indigo-500 via-pink-500 to-amber-400"></span>
+                            <span>Prism Neon</span>
+                        </button>
+                        <button data-theme="emerald" class="theme-option btn-press p-2.5 rounded-xl border-2 border-transparent bg-slate-500/10 text-xs font-bold flex flex-col items-center gap-1.5">
+                            <span class="w-6 h-3 rounded-full bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500"></span>
+                            <span>Emerald</span>
+                        </button>
+                        <button data-theme="sunset" class="theme-option btn-press p-2.5 rounded-xl border-2 border-transparent bg-slate-500/10 text-xs font-bold flex flex-col items-center gap-1.5">
+                            <span class="w-6 h-3 rounded-full bg-gradient-to-r from-rose-500 via-orange-500 to-yellow-400"></span>
+                            <span>Sunset Gold</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Career Summary -->
+                <div class="p-3.5 rounded-2xl bg-slate-500/5 dark:bg-white/5 flex justify-between items-center text-xs">
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400">Saved Best:</span>
+                        <strong id="settingsBestVal" class="ml-1 text-sm font-black">0</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400">Total Stacked:</span>
+                        <strong id="settingsBlocksVal" class="ml-1 text-sm font-black">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inline Custom Reset Confirmation (Zero window.confirm) -->
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div id="resetPromptBox" class="flex items-center gap-2 w-full justify-between">
+                    <button id="initResetBtn" class="text-xs font-bold text-rose-500 hover:text-rose-400 py-2 px-3 rounded-xl hover:bg-rose-500/10 transition-colors">
+                        Reset Saved Data
+                    </button>
+                    <button id="doneSettingsBtn" class="btn-press px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">
+                        DONE
+                    </button>
+                </div>
+
+                <div id="confirmResetBox" class="hidden items-center justify-between w-full bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+                    <span class="text-xs font-bold text-rose-500">Erase all records?</span>
+                    <div class="flex gap-2">
+                        <button id="cancelResetBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-500/20">Cancel</button>
+                        <button id="confirmResetBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white">Yes, Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modern Non-Blocking Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="glass-panel px-4 py-2.5 rounded-full text-xs font-bold flex items-center gap-2 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            <span id="toastMessage">Settings Saved</span>
+        </div>
+    </div>
+    
+    
+    
+    
+    <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="Install Tower Stack 3D">
+  <div class="pwa-app-info">
+    <img src="https://cdn.jsdelivr.net/gh/asgo30/images/tower.jpeg" alt="logo">
+    <div class="pwa-text">
+      <h4>Tower Stack 3D</h4>
+      <p>Offline खेलने के लिए install करें</p>
+    </div>
+  </div>
+  <div class="pwa-actions">
+    <button id="pwaInstallBtn" class="pwa-btn-install">Install</button>
+    <button id="pwaCloseBtn" class="pwa-btn-close" aria-label="Close">&times;</button>
+  </div>
+</div>
+
+    
+    <script src="https://cdn.jsdelivr.net/gh/assudo/tower/script.js"></script>
+</body>
+</html>
